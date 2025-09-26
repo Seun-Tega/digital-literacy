@@ -4,9 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - TechPro Institute Nigeria</title>
-    <link rel="stylesheet" href="style.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f8f9fa;
+        }
+
         /* Login Screen Styles */
         .login-container {
             display: flex;
@@ -76,7 +86,7 @@
             display: none;
         }
 
-        /* Admin Dashboard Styles (Hidden by default) */
+        /* Admin Dashboard Styles */
         .admin-dashboard {
             display: none;
         }
@@ -220,6 +230,16 @@
         .btn-export:hover {
             background: #219a52;
         }
+
+        .btn-refresh {
+            background: #3498db;
+            color: white;
+            padding: 0.7rem 1.5rem;
+        }
+        
+        .btn-refresh:hover {
+            background: #2980b9;
+        }
         
         .modal {
             display: none;
@@ -278,6 +298,21 @@
             background: #ebf5fb;
             color: #3498db;
         }
+
+        .cloud-badge {
+            background: #fff3cd;
+            color: #856404;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            margin-left: 0.5rem;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
     </style>
 </head>
 <body>
@@ -304,8 +339,6 @@
                     <i class="fas fa-exclamation-triangle"></i> Invalid username or password!
                 </div>
             </form>
-            
-            
         </div>
     </div>
 
@@ -320,6 +353,7 @@
             <div class="admin-nav">
                 <a href="index.html"><i class="fas fa-arrow-left"></i> Back to Main Website</a>
                 <div>
+                    <button class="btn btn-refresh" onclick="loadRegistrations()"><i class="fas fa-sync-alt"></i> Refresh Data</button>
                     <button class="btn btn-export" onclick="exportToCSV()"><i class="fas fa-download"></i> Export to CSV</button>
                     <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
                 </div>
@@ -383,7 +417,10 @@
     </div>
 
     <script>
-        // Password Configuration - CHANGE THESE FOR SECURITY!
+        // Configuration
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvF6mYq-iv_k_NqXA3wxAWgHZpqRTKRQm_B9W9K0O-D99TBLr7Uqeih0e1nKKAxkCv/exec';
+        
+        // Password Configuration
         const ADMIN_CREDENTIALS = {
             username: "admin",
             password: "techpro2024"
@@ -398,7 +435,6 @@
             const errorMessage = document.getElementById('loginError');
             
             if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
-                // Successful login
                 localStorage.setItem('adminLoggedIn', 'true');
                 localStorage.setItem('loginTime', Date.now());
                 
@@ -407,12 +443,10 @@
                 
                 loadRegistrations();
             } else {
-                // Failed login
                 errorMessage.style.display = 'block';
                 document.getElementById('password').value = '';
                 document.getElementById('password').focus();
                 
-                // Shake animation for error
                 document.querySelector('.login-box').style.animation = 'shake 0.5s';
                 setTimeout(() => {
                     document.querySelector('.login-box').style.animation = '';
@@ -424,15 +458,13 @@
         function checkLogin() {
             const loggedIn = localStorage.getItem('adminLoggedIn');
             const loginTime = localStorage.getItem('loginTime');
-            const eightHours = 8 * 60 * 60 * 1000; // 8 hours in milliseconds
+            const eightHours = 8 * 60 * 60 * 1000;
             
             if (loggedIn === 'true' && loginTime && (Date.now() - parseInt(loginTime)) < eightHours) {
-                // Still logged in
                 document.getElementById('loginScreen').style.display = 'none';
                 document.getElementById('adminDashboard').style.display = 'block';
                 loadRegistrations();
             } else {
-                // Not logged in or session expired
                 localStorage.removeItem('adminLoggedIn');
                 localStorage.removeItem('loginTime');
                 document.getElementById('loginScreen').style.display = 'flex';
@@ -449,9 +481,40 @@
             }
         }
 
-        // Load and display registrations
-        function loadRegistrations() {
-            const registrations = JSON.parse(localStorage.getItem('schoolRegistrations')) || [];
+        // Load registrations from Google Sheets
+        async function loadRegistrations() {
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL);
+                const cloudRegistrations = await response.json();
+                
+                const localRegistrations = JSON.parse(localStorage.getItem('schoolRegistrations')) || [];
+                
+                // Combine both sources
+                const allRegistrations = [...cloudRegistrations, ...localRegistrations];
+                
+                // Remove duplicates based on school name + email
+                const uniqueRegistrations = allRegistrations.filter((reg, index, self) => 
+                    index === self.findIndex(r => {
+                        const rName = r.SchoolName || r.schoolName;
+                        const regName = reg.SchoolName || reg.schoolName;
+                        const rEmail = r.Email || r.email;
+                        const regEmail = reg.Email || reg.email;
+                        return rName === regName && rEmail === regEmail;
+                    })
+                );
+                
+                displayRegistrations(uniqueRegistrations);
+                
+            } catch (error) {
+                console.error('Failed to load from cloud:', error);
+                const localRegistrations = JSON.parse(localStorage.getItem('schoolRegistrations')) || [];
+                displayRegistrations(localRegistrations);
+                alert('Using local data. Cloud connection failed.');
+            }
+        }
+
+        // Display registrations in table
+        function displayRegistrations(registrations) {
             const tableBody = document.getElementById('registrationsTable');
             const totalRegistrations = document.getElementById('totalRegistrations');
             const primarySchools = document.getElementById('primarySchools');
@@ -460,37 +523,101 @@
 
             // Update statistics
             totalRegistrations.textContent = registrations.length;
-            primarySchools.textContent = registrations.filter(r => r.schoolType === 'primary').length;
-            secondarySchools.textContent = registrations.filter(r => r.schoolType === 'secondary').length;
-            totalStudents.textContent = registrations.reduce((sum, r) => sum + parseInt(r.studentsNumber || 0), 0).toLocaleString();
+            primarySchools.textContent = registrations.filter(r => {
+                const type = r.SchoolType || r.schoolType;
+                return type === 'primary';
+            }).length;
+            
+            secondarySchools.textContent = registrations.filter(r => {
+                const type = r.SchoolType || r.schoolType;
+                return type === 'secondary';
+            }).length;
+            
+            const studentCount = registrations.reduce((sum, r) => {
+                const students = parseInt(r.StudentsNumber || r.studentsNumber || 0);
+                return sum + (isNaN(students) ? 0 : students);
+            }, 0);
+            totalStudents.textContent = studentCount.toLocaleString();
 
             // Clear table
             tableBody.innerHTML = '';
 
             if (registrations.length === 0) {
-                tableBody.innerHTML = '<tr><td colspan="9" class="no-data">No registrations yet. Schools will appear here when they register.</td></tr>';
+                tableBody.innerHTML = '<tr><td colspan="9" class="no-data">No registrations found.</td></tr>';
                 return;
             }
 
             // Add registrations to table (newest first)
-            registrations.sort((a, b) => b.id - a.id).forEach(registration => {
+            registrations.sort((a, b) => {
+                const dateA = new Date(a.Timestamp || a.registrationDate || 0);
+                const dateB = new Date(b.Timestamp || b.registrationDate || 0);
+                return dateB - dateA;
+            }).forEach(registration => {
                 const row = document.createElement('tr');
+                
+                const schoolName = registration.SchoolName || registration.schoolName;
+                const schoolType = registration.SchoolType || registration.schoolType;
+                const contactPerson = registration.ContactPerson || registration.contactPerson;
+                const position = registration.Position || registration.position;
+                const email = registration.Email || registration.email;
+                const phone = registration.Phone || registration.phone;
+                const studentsNumber = registration.StudentsNumber || registration.studentsNumber;
+                const preferredDate = registration.PreferredDate || registration.preferredDate;
+                const registrationDate = registration.RegistrationDate || registration.registrationDate || registration.Timestamp;
+                const isCloud = registration.Timestamp ? 'Cloud' : 'Local';
+                
                 row.innerHTML = `
-                    <td><strong>${registration.schoolName}</strong></td>
-                    <td><span class="school-type-badge ${registration.schoolType === 'primary' ? 'primary-badge' : 'secondary-badge'}">${registration.schoolType === 'primary' ? 'Primary' : 'Secondary'}</span></td>
-                    <td>${registration.contactPerson}<br><small>${registration.position || 'N/A'}</small></td>
-                    <td>${registration.email}</td>
-                    <td>${registration.phone}</td>
-                    <td>${registration.preferredDate}</td>
-                    <td>${parseInt(registration.studentsNumber).toLocaleString()}</td>
-                    <td>${registration.registrationDate || 'N/A'}</td>
+                    <td><strong>${schoolName}</strong> <span class="cloud-badge">${isCloud}</span></td>
+                    <td><span class="school-type-badge ${schoolType === 'primary' ? 'primary-badge' : 'secondary-badge'}">${schoolType === 'primary' ? 'Private' : 'Public'}</span></td>
+                    <td>${contactPerson}<br><small>${position || 'N/A'}</small></td>
+                    <td>${email}</td>
+                    <td>${phone}</td>
+                    <td>${preferredDate}</td>
+                    <td>${parseInt(studentsNumber || 0).toLocaleString()}</td>
+                    <td>${registrationDate || 'N/A'}</td>
                     <td class="action-buttons">
-                        <button class="btn btn-view" onclick="viewDetails(${registration.id})"><i class="fas fa-eye"></i> View</button>
-                        <button class="btn btn-delete" onclick="deleteRegistration(${registration.id})"><i class="fas fa-trash"></i> Delete</button>
+                        <button class="btn btn-view" onclick="viewDetails(this.closest('tr'))"><i class="fas fa-eye"></i> View</button>
                     </td>
                 `;
+                row._registrationData = registration;
                 tableBody.appendChild(row);
             });
+        }
+
+        // View registration details
+        function viewDetails(row) {
+            const registration = row._registrationData;
+            
+            if (registration) {
+                const schoolName = registration.SchoolName || registration.schoolName;
+                const schoolType = registration.SchoolType || registration.schoolType;
+                const address = registration.Address || registration.address;
+                const contactPerson = registration.ContactPerson || registration.contactPerson;
+                const position = registration.Position || registration.position;
+                const email = registration.Email || registration.email;
+                const phone = registration.Phone || registration.phone;
+                const studentsNumber = registration.StudentsNumber || registration.studentsNumber;
+                const preferredDate = registration.PreferredDate || registration.preferredDate;
+                const registrationDate = registration.RegistrationDate || registration.registrationDate || registration.Timestamp;
+                const additionalInfo = registration.AdditionalInfo || registration.additionalInfo;
+                
+                document.getElementById('modalContent').innerHTML = `
+                    <div style="line-height: 1.8;">
+                        <p><strong>School Name:</strong> ${schoolName}</p>
+                        <p><strong>School Type:</strong> <span class="school-type-badge ${schoolType === 'primary' ? 'primary-badge' : 'secondary-badge'}">${schoolType === 'primary' ? 'Private School' : 'Public School'}</span></p>
+                        <p><strong>School Address:</strong><br>${(address || '').replace(/\n/g, '<br>')}</p>
+                        <p><strong>Contact Person:</strong> ${contactPerson}</p>
+                        <p><strong>Position/Role:</strong> ${position || 'Not specified'}</p>
+                        <p><strong>Email:</strong> ${email}</p>
+                        <p><strong>Phone:</strong> ${phone}</p>
+                        <p><strong>Number of Students:</strong> ${parseInt(studentsNumber || 0).toLocaleString()}</p>
+                        <p><strong>Preferred Date:</strong> ${preferredDate}</p>
+                        <p><strong>Registration Date:</strong> ${registrationDate || 'N/A'}</p>
+                        <p><strong>Additional Information:</strong><br>${additionalInfo ? additionalInfo.replace(/\n/g, '<br>') : 'None provided'}</p>
+                    </div>
+                `;
+                document.getElementById('detailsModal').style.display = 'flex';
+            }
         }
 
         // Search functionality
@@ -499,7 +626,7 @@
             const rows = document.querySelectorAll('#registrationsTable tr');
             
             rows.forEach(row => {
-                if (row.cells.length > 1) { // Skip the "no data" row
+                if (row.cells.length > 1) {
                     const text = row.textContent.toLowerCase();
                     if (text.includes(searchTerm)) {
                         row.style.display = '';
@@ -510,70 +637,44 @@
             });
         }
 
-        // View registration details
-        function viewDetails(id) {
-            const registrations = JSON.parse(localStorage.getItem('schoolRegistrations')) || [];
-            const registration = registrations.find(r => r.id === id);
-            
-            if (registration) {
-                document.getElementById('modalContent').innerHTML = `
-                    <div style="line-height: 1.8;">
-                        <p><strong>School Name:</strong> ${registration.schoolName}</p>
-                        <p><strong>School Type:</strong> <span class="school-type-badge ${registration.schoolType === 'primary' ? 'primary-badge' : 'secondary-badge'}">${registration.schoolType === 'primary' ? 'Primary School' : 'Secondary School'}</span></p>
-                        <p><strong>School Address:</strong><br>${registration.address.replace(/\n/g, '<br>')}</p>
-                        <p><strong>Contact Person:</strong> ${registration.contactPerson}</p>
-                        <p><strong>Position/Role:</strong> ${registration.position || 'Not specified'}</p>
-                        <p><strong>Email:</strong> ${registration.email}</p>
-                        <p><strong>Phone:</strong> ${registration.phone}</p>
-                        <p><strong>Number of Students:</strong> ${parseInt(registration.studentsNumber).toLocaleString()}</p>
-                        <p><strong>Preferred Date:</strong> ${registration.preferredDate}</p>
-                        <p><strong>Registration Date:</strong> ${registration.registrationDate || 'N/A'}</p>
-                        <p><strong>Additional Information:</strong><br>${registration.additionalInfo ? registration.additionalInfo.replace(/\n/g, '<br>') : 'None provided'}</p>
-                    </div>
-                `;
-                document.getElementById('detailsModal').style.display = 'flex';
-            }
-        }
-
-        // Delete registration
-        function deleteRegistration(id) {
-            if (confirm('Are you sure you want to delete this registration? This action cannot be undone.')) {
-                const registrations = JSON.parse(localStorage.getItem('schoolRegistrations')) || [];
-                const filteredRegistrations = registrations.filter(r => r.id !== id);
-                localStorage.setItem('schoolRegistrations', JSON.stringify(filteredRegistrations));
-                loadRegistrations(); // Refresh the table
-                alert('Registration deleted successfully.');
-            }
-        }
-
         // Export to CSV
         function exportToCSV() {
-            const registrations = JSON.parse(localStorage.getItem('schoolRegistrations')) || [];
+            const rows = document.querySelectorAll('#registrationsTable tr');
+            const data = [];
             
-            if (registrations.length === 0) {
+            // Add headers
+            data.push(['School Name', 'Type', 'Contact Person', 'Position', 'Email', 'Phone', 'Students', 'Preferred Date', 'Registration Date', 'Address', 'Additional Info'].join(','));
+            
+            // Add data rows
+            rows.forEach(row => {
+                if (row.cells.length > 1 && row.style.display !== 'none') {
+                    const registration = row._registrationData;
+                    if (registration) {
+                        const rowData = [
+                            `"${(registration.SchoolName || registration.schoolName || '').replace(/"/g, '""')}"`,
+                            registration.SchoolType || registration.schoolType,
+                            `"${(registration.ContactPerson || registration.contactPerson || '').replace(/"/g, '""')}"`,
+                            `"${(registration.Position || registration.position || '').replace(/"/g, '""')}"`,
+                            registration.Email || registration.email,
+                            registration.Phone || registration.phone,
+                            registration.StudentsNumber || registration.studentsNumber,
+                            registration.PreferredDate || registration.preferredDate,
+                            registration.RegistrationDate || registration.registrationDate || registration.Timestamp,
+                            `"${((registration.Address || registration.address) || '').replace(/"/g, '""')}"`,
+                            `"${((registration.AdditionalInfo || registration.additionalInfo) || '').replace(/"/g, '""')}"`
+                        ];
+                        data.push(rowData.join(','));
+                    }
+                }
+            });
+            
+            if (data.length <= 1) {
                 alert('No data to export.');
                 return;
             }
-
-            const headers = ['School Name', 'School Type', 'Address', 'Contact Person', 'Position', 'Email', 'Phone', 'Students', 'Preferred Date', 'Registration Date', 'Additional Info'];
-            const csvData = [
-                headers.join(','),
-                ...registrations.map(reg => [
-                    `"${reg.schoolName}"`,
-                    reg.schoolType,
-                    `"${reg.address}"`,
-                    `"${reg.contactPerson}"`,
-                    `"${reg.position || ''}"`,
-                    reg.email,
-                    reg.phone,
-                    reg.studentsNumber,
-                    reg.preferredDate,
-                    reg.registrationDate,
-                    `"${(reg.additionalInfo || '').replace(/"/g, '""')}"`
-                ].join(','))
-            ].join('\n');
-
-            const blob = new Blob([csvData], { type: 'text/csv' });
+            
+            const csvContent = data.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -594,17 +695,6 @@
                 closeModal();
             }
         }
-
-        // Add shake animation for login errors
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes shake {
-                0%, 100% { transform: translateX(0); }
-                25% { transform: translateX(-5px); }
-                75% { transform: translateX(5px); }
-            }
-        `;
-        document.head.appendChild(style);
 
         // Check login status when page loads
         document.addEventListener('DOMContentLoaded', checkLogin);

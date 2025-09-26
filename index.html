@@ -1,13 +1,371 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Free Digital Literacy Sensitization - TechPro Institute Nigeria</title>
-        <link rel="stylesheet" href="style.css">
-        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-        <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-    </head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Digital Literacy Sensitization - TechPro Institute Nigeria</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Header Styles */
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo h2 {
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 4rem 0;
+        }
+
+        .hero-content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .hero-text {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+        }
+
+        .cta-button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .cta-button:hover {
+            background: #c0392b;
+        }
+
+        /* About Section */
+        .about {
+            padding: 4rem 0;
+            background: #f8f9fa;
+        }
+
+        .about h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .feature-item i {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        /* Benefits Section */
+        .benefits {
+            padding: 4rem 0;
+        }
+
+        .benefits h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .benefit-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .benefit-card i {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-card h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .benefit-card ul {
+            list-style: none;
+            text-align: left;
+        }
+
+        .benefit-card li {
+            padding: 0.3rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .benefit-card li:before {
+            content: "✓";
+            color: #27ae60;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Registration Form */
+        .registration {
+            padding: 4rem 0;
+            background: #f8f9fa;
+        }
+
+        .registration h2 {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .form-description {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #7f8c8d;
+        }
+
+        .registration-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #219a52;
+        }
+
+        .submit-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        /* Success Message */
+        .success-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .message-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .message-content i {
+            font-size: 3rem;
+            color: #27ae60;
+            margin-bottom: 1rem;
+        }
+
+        .message-content h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .message-content button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: #ecf0f1;
+        }
+
+        .footer-section p {
+            margin-bottom: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .footer-section a {
+            color: #ecf0f1;
+            text-decoration: none;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #34495e;
+            opacity: 0.7;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
 <body>
     <!-- Header Section -->
     <header>
@@ -210,6 +568,234 @@
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <script>
+        // Configuration
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvF6mYq-iv_k_NqXA3wxAWgHZpqRTKRQm_B9W9K0O-D99TBLr7Uqeih0e1nKKAxkCv/exec';
+        const EMAILJS_CONFIG = {
+            SERVICE_ID: 'service_1zfrofm',
+            PUBLIC_KEY: 'EVmC4mQowM71GbSAT'
+        };
+        const TEMPLATE_IDS = {
+            SCHOOL_CONFIRMATION: 'template_dx8xqhc',
+            ADMIN_NOTIFICATION: 'template_24myqhq'
+        };
+
+        // Scroll to registration form
+        function scrollToForm() {
+            document.getElementById('registration').scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        // Close success message
+        function closeSuccessMessage() {
+            document.getElementById('successMessage').classList.add('hidden');
+            document.getElementById('registrationForm').reset();
+        }
+
+        // Save registration to Google Sheets
+        async function saveRegistration(formData) {
+            try {
+                // Add timestamp
+                formData.registrationDate = new Date().toLocaleString('en-NG', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                // Send to Google Sheets
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.error);
+                }
+
+                return { ...formData, id: Date.now(), savedToCloud: true };
+                
+            } catch (error) {
+                console.error('Failed to save to Google Sheets:', error);
+                // Fallback to localStorage
+                const registrations = JSON.parse(localStorage.getItem('schoolRegistrations')) || [];
+                formData.id = Date.now();
+                formData.savedToCloud = false;
+                registrations.push(formData);
+                localStorage.setItem('schoolRegistrations', JSON.stringify(registrations));
+                
+                return formData;
+            }
+        }
+
+        // Send emails with EmailJS
+        async function sendEmails(formData) {
+            return new Promise((resolve, reject) => {
+                if (typeof emailjs === 'undefined') {
+                    reject('EmailJS not loaded');
+                    return;
+                }
+                
+                emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
+                
+                const schoolEmailParams = {
+                    to_email: formData.email,
+                    contact_person: formData.contactPerson,
+                    school_name: formData.schoolName,
+                    position: formData.position,
+                    school_type: formData.schoolType === 'primary' ? 'Private School' : 'Public School',
+                    preferred_date: formData.preferredDate,
+                    students_number: formData.studentsNumber,
+                    school_address: formData.address,
+                    phone_number: formData.phone,
+                    additional_info: formData.additionalInfo || 'None provided',
+                    registration_date: formData.registrationDate
+                };
+                
+                const adminEmailParams = {
+                    to_email: 'techproinstitutenigeria@gmail.com',
+                    school_name: formData.schoolName,
+                    contact_person: formData.contactPerson,
+                    position: formData.position,
+                    school_type: formData.schoolType === 'primary' ? 'Private School' : 'Public School',
+                    email: formData.email,
+                    phone: formData.phone,
+                    preferred_date: formData.preferredDate,
+                    students_number: formData.studentsNumber,
+                    school_address: formData.address,
+                    additional_info: formData.additionalInfo || 'None provided',
+                    registration_date: formData.registrationDate
+                };
+                
+                Promise.all([
+                    emailjs.send(EMAILJS_CONFIG.SERVICE_ID, TEMPLATE_IDS.SCHOOL_CONFIRMATION, schoolEmailParams),
+                    emailjs.send(EMAILJS_CONFIG.SERVICE_ID, TEMPLATE_IDS.ADMIN_NOTIFICATION, adminEmailParams)
+                ])
+                .then((results) => {
+                    console.log('Emails sent successfully:', results);
+                    resolve(results);
+                })
+                .catch((error) => {
+                    console.error('Email sending failed:', error);
+                    reject(error);
+                });
+            });
+        }
+
+        // Form validation
+        function validateForm(formData) {
+            const required = ['schoolName', 'schoolType', 'address', 'contactPerson', 'position', 'email', 'phone', 'studentsNumber', 'preferredDate'];
+            for (let field of required) {
+                if (!formData[field]) {
+                    alert(`Please fill in the ${field.replace(/([A-Z])/g, ' $1').toLowerCase()} field.`);
+                    document.getElementById(field).focus();
+                    return false;
+                }
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(formData.email)) {
+                alert('Please enter a valid email address.');
+                document.getElementById('email').focus();
+                return false;
+            }
+            
+            const cleanPhone = formData.phone.replace(/\D/g, '');
+            if (cleanPhone.length !== 11) {
+                alert('Please enter a valid 11-digit Nigerian phone number.');
+                document.getElementById('phone').focus();
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Form submission handler
+        document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = {
+                schoolName: document.getElementById('schoolName').value.trim(),
+                schoolType: document.getElementById('schoolType').value,
+                address: document.getElementById('address').value.trim(),
+                contactPerson: document.getElementById('contactPerson').value.trim(),
+                position: document.getElementById('position').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                studentsNumber: document.getElementById('studentsNumber').value,
+                preferredDate: document.getElementById('preferredDate').value,
+                additionalInfo: document.getElementById('additionalInfo').value.trim()
+            };
+            
+            // Basic validation
+            if (!validateForm(formData)) {
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = document.querySelector('.submit-btn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            submitBtn.disabled = true;
+            
+            try {
+                // Save to database
+                const savedData = await saveRegistration(formData);
+                
+                // Send confirmation emails
+                await sendEmails(savedData);
+                
+                // Show success message
+                document.getElementById('successMessage').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+            } catch (error) {
+                console.error('Registration failed:', error);
+                alert('Registration submitted! There was a temporary issue with confirmation, but we have received your details.');
+            } finally {
+                // Reset button state
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Real-time form validation
+        document.querySelectorAll('input, select, textarea').forEach(element => {
+            element.addEventListener('blur', function() {
+                if (this.hasAttribute('required') && !this.value) {
+                    this.style.borderColor = '#e74c3c';
+                } else {
+                    this.style.borderColor = '#27ae60';
+                }
+            });
+            
+            element.addEventListener('input', function() {
+                this.style.borderColor = '#667eea';
+            });
+        });
+
+        // Date validation
+        document.getElementById('preferredDate').addEventListener('focus', function() {
+            const today = new Date().toISOString().split('T')[0];
+            this.min = today;
+        });
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateField = document.getElementById('preferredDate');
+            if (dateField) {
+                const today = new Date().toISOString().split('T')[0];
+                dateField.min = today;
+            }
+        });
+    </script>
 </body>
 </html>
